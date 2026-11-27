@@ -1,0 +1,41 @@
+/* Chamapoa – shared styles. Plain CSS: copy into Django's static/css/ later. */
+:root{--ink:#12332b;--leaf:#1f7a5a;--bg:#f4f7f6;--card:#fff;--line:#d9e3df;--warn:#b7791f;--bad:#b3261e;--muted:#5b6f68}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav.side{background:var(--ink);color:#e6f1ed;padding:24px 18px}
+nav.side h1{font-size:1.25rem;margin:0 0 4px}
+nav.side small{color:#9fc2b6}
+nav.side a{display:block;color:#e6f1ed;text-decoration:none;padding:9px 10px;border-radius:6px;margin-top:6px}
+nav.side a:hover,nav.side a.on{background:#1d4a3e}
+main{padding:28px 32px;max-width:1000px}
+h2{margin:0 0 16px}
+h3{margin:0 0 10px;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--leaf);padding:14px 16px;border-radius:6px}
+.stat b{display:block;font-size:1.5rem}
+.stat span{color:var(--muted);font-size:.9rem}
+.stat.flag{border-left-color:var(--warn)}
+section.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.tbl-wrap{overflow-x:auto}
+form.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.88rem;color:var(--muted);gap:4px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;min-width:170px}
+button{font:inherit;background:var(--leaf);color:#fff;border:0;padding:9px 16px;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.bad{background:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f1c14d;outline-offset:2px}
+.tag{padding:2px 9px;border-radius:99px;font-size:.8rem;background:#e3efe9}
+.tag.Pending,.tag.Open{background:#fdf0d5;color:#7a4e06}
+.tag.Escalated,.tag.Declined{background:#f9dedc;color:var(--bad)}
+.msg{margin-top:12px;font-size:.92rem}
+.login{max-width:380px;margin:9vh auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:28px}
+.login form{display:grid;gap:14px}
+.login input,.login select{width:100%}
+.demo{font-size:.8rem;color:var(--muted);margin-top:14px}
+@media(max-width:760px){.shell{grid-template-columns:1fr}nav.side{display:flex;gap:8px;flex-wrap:wrap;align-items:center}main{padding:18px}}
+.msg.error{color:var(--bad)}.msg.success{color:var(--leaf)}
+form.inline{display:flex;gap:6px;flex-wrap:wrap}form.inline input{min-width:120px}

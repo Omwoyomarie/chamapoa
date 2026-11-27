@@ -1,0 +1,9 @@
+<div class="tbl-wrap"><table>
+<thead><tr><th>Date</th><th>Member</th><th>Why it was flagged</th><th>Level</th><th>Status</th><th>Decision and notes</th></tr></thead><tbody>
+{% for f in cases %}<tr><td>{{ f.created_at|date:"d M Y" }}</td><td>{{ f.member }}</td><td>{{ f.rule_name }}</td><td>{{ f.severity }}</td>
+<td><span class="tag {{ f.status }}">{{ f.status }}</span></td>
+<td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="update_flag"><input type="hidden" name="flag_id" value="{{ f.id }}">
+<input name="notes" placeholder="Notes" value="{{ f.notes }}" required>
+<button name="status" value="Cleared" class="alt">Clear</button><button name="status" value="Escalated" class="bad">Escalate</button></form></td></tr>
+{% empty %}<tr><td colspan="6">No flagged cases.</td></tr>{% endfor %}
+</tbody></table></div>

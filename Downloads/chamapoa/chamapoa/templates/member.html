@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<h2>Habari, {{ request.user.first_name }}</h2>
+<div class="stats">
+<div class="stat"><b>KES {{ profile.total_contributed|floatformat:0|intcomma }}</b><span>Total contributed</span></div>
+<div class="stat"><b>KES {{ profile.borrowing_limit|floatformat:0|intcomma }}</b><span>Your borrowing limit</span></div>
+<div class="stat"><b>KES {{ outstanding|floatformat:0|intcomma }}</b><span>Loan balance</span></div></div>
+<section class="box"><h3>Request a loan</h3>
+<form method="post" class="row">{% csrf_token %}
+<label>Amount (KES)<input name="amount" type="number" min="1" required></label>
+<label>Purpose<input name="purpose" required></label>
+<label>Due date<input name="due_date" type="date" required></label>
+<button>Send request</button></form></section>
+<section class="box"><h3>My contributions</h3><div class="tbl-wrap"><table>
+<thead><tr><th>Date</th><th>Amount</th></tr></thead><tbody>
+{% for c in contributions %}<tr><td>{{ c.date|date:"d M Y" }}</td><td>KES {{ c.amount|floatformat:0|intcomma }}</td></tr>
+{% empty %}<tr><td colspan="2">No contributions recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="box"><h3>My loans</h3><div class="tbl-wrap"><table>
+<thead><tr><th>Amount</th><th>Purpose</th><th>Due</th><th>Repaid</th><th>Status</th></tr></thead><tbody>
+{% for l in loans %}<tr><td>KES {{ l.amount|floatformat:0|intcomma }}</td><td>{{ l.purpose }}</td><td>{{ l.due_date|date:"d M Y" }}</td>
+<td>KES {{ l.paid|floatformat:0|intcomma }}</td><td><span class="tag {{ l.status }}">{{ l.status }}</span></td></tr>
+{% empty %}<tr><td colspan="5">You have not requested a loan yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
