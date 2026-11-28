@@ -73,7 +73,7 @@ def index(request):
             elif not name or not email:
                 messages.error(request, "Fill in your name and email address.")
             elif User.objects.filter(email=email).exists():
-                messages.error(request, "That email adress already has an account.")
+                messages.error(request, "That email address already has an account.")
             else:
                 u = User.objects.create_user(username=email, email=email, password=pw,
                                              first_name=name, role="member")

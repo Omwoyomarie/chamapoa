@@ -15,7 +15,6 @@ def refresh_compliance(member):
     p.is_compliant = not member.flags.filter(status__in=["Open", "Escalated"]).exists()
     p.save()
 
-
 def check_loan_request(loan):
     """Runs the moment a member submits a loan request."""
     m = loan.member
@@ -27,13 +26,11 @@ def check_loan_request(loan):
         _flag(m, "Loan requested after missed contribution", "Medium", loan)
     refresh_compliance(m)
 
-
 def check_contribution(contribution):
     """Runs the moment the treasurer records a contribution."""
     if contribution.amount < Rule.get("min_contribution", 1000):
         _flag(contribution.member, "Contribution below the group minimum", "Low")
         refresh_compliance(contribution.member)
-
 
 def check_overdue():
     """Runs when the treasurer or auditor opens their dashboard."""
