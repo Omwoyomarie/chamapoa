@@ -1,0 +1,29 @@
+{% load humanize %}
+<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Raised</th><th>Member</th><th>Rule triggered</th><th>Details</th><th>Severity</th><th>Status</th><th>Decision / notes</th><th>Review</th></tr></thead>
+    <tbody>
+    {% for f in flags %}
+        <tr>
+            <td>{{ f.created_at|date:"j M Y" }}</td>
+            <td>{{ f.member.display_name }}</td>
+            <td>{{ f.rule }}</td>
+            <td>{{ f.details }}</td>
+            <td><span class="badge {{ f.severity|lower }}">{{ f.severity }}</span></td>
+            <td><span class="badge {{ f.status|lower }}">{{ f.status }}</span></td>
+            <td>{{ f.notes|default:"-" }}{% if f.reviewed_by %}<br><small>by {{ f.reviewed_by.display_name }}</small>{% endif %}</td>
+            <td>
+                {% if f.status != "Cleared" %}
+                <form method="post" action="{% url 'review_flag' f.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <input name="notes" required maxlength="1000" placeholder="Decision / notes" class="inline-input">
+                    {% if f.status == "Open" %}<button name="status" value="Escalated" class="btn btn-sm btn-red">Escalate</button>{% endif %}
+                    <button name="status" value="Cleared" class="btn btn-sm">Clear</button>
+                </form>
+                {% else %}-{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8">No flagged cases.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>

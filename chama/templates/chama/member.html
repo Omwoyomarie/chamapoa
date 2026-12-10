@@ -1,0 +1,68 @@
+{% extends "chama/base_dash.html" %}
+{% load humanize %}
+{% block title %}My Account{% endblock %}
+{% block heading %}Welcome, {{ request.user.display_name }}{% endblock %}
+{% block role %}Member{% endblock %}
+{% block menu %}
+    <li><a href="#overview" class="active">My overview</a></li>
+    <li><a href="#contributions">My contributions</a></li>
+    <li><a href="#loans">My loans</a></li>
+{% endblock %}
+{% block content %}
+<section class="metrics-grid">
+    <div class="card"><div class="card-title">My contributions</div><div class="card-value">KES {{ total|floatformat:2|intcomma }}</div></div>
+    <div class="card"><div class="card-title">My borrowing limit</div><div class="card-value">KES {{ limit|floatformat:2|intcomma }}</div></div>
+    <div class="card warning"><div class="card-title">Active loan balance</div><div class="card-value">KES {{ active_balance|floatformat:2|intcomma }}</div></div>
+    <div class="card"><div class="card-title">Next repayment due</div><div class="card-value" style="font-size:1.3rem">{{ next_due|date:"j M Y"|default:"-" }}</div></div>
+</section>
+
+<section class="section-container" id="contributions">
+    <h2 class="section-title">My contribution history</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Date</th><th>Amount</th><th>Note</th><th>Recorded by</th></tr></thead>
+        <tbody>
+        {% for c in contributions %}
+            <tr><td>{{ c.date|date:"j M Y" }}</td><td>KES {{ c.amount|floatformat:2|intcomma }}</td><td>{{ c.note|default:"-" }}</td><td>{{ c.recorded_by.display_name }}</td></tr>
+        {% empty %}<tr><td colspan="4">No contributions recorded yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    <p class="note">Your borrowing limit is calculated automatically from your contributions.</p>
+</section>
+
+<section class="section-container" id="loans">
+    <h2 class="section-title">Apply for a loan</h2>
+    <form method="post" action="{% url 'member_apply' %}" id="lform" data-limit="{{ limit|stringformat:'.2f' }}">
+        {% csrf_token %}
+        <div class="form-row">
+            <div><label>Amount (KES)</label><input type="number" name="amount" id="lamt" min="1" step="0.01" required></div>
+            <div><label>Purpose</label><input name="purpose" maxlength="200" required></div>
+            <div><label>Due date</label><input type="date" name="due_date" id="ldue" required></div>
+            <div><button class="btn">Submit application</button></div>
+        </div>
+        <p class="note" id="limitWarn" hidden>This amount is above your borrowing limit and will be flagged for committee review.</p>
+    </form>
+
+    <h2 class="section-title" style="margin-top:1.8rem">My loans</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Applied</th><th>Amount</th><th>Total due</th><th>Paid</th><th>Due date</th><th>Status</th><th>Purpose</th></tr></thead>
+        <tbody>
+        {% for l in loans %}
+            <tr><td>{{ l.created_at|date:"j M Y" }}</td><td>KES {{ l.amount|floatformat:2|intcomma }}</td><td>KES {{ l.total_due|floatformat:2|intcomma }}</td>
+                <td>KES {{ l.paid|floatformat:2|intcomma }}</td><td>{{ l.due_date|date:"j M Y" }}</td>
+                <td>{% if l.is_overdue %}<span class="badge rejected">Overdue</span>{% else %}<span class="badge {{ l.status }}">{{ l.get_status_display }}</span>{% endif %}</td>
+                <td>{{ l.purpose }}</td></tr>
+        {% empty %}<tr><td colspan="7">No loans yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    var f = document.getElementById('lform'), limit = parseFloat(f.dataset.limit);
+    var t = new Date(); t.setDate(t.getDate() + 1);
+    document.getElementById('ldue').min = t.toISOString().slice(0, 10);
+    document.getElementById('lamt').addEventListener('input', function () {
+        document.getElementById('limitWarn').hidden = !(parseFloat(this.value) > limit);
+    });
+</script>
+{% endblock %}

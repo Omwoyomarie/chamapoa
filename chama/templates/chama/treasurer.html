@@ -1,0 +1,87 @@
+{% extends "chama/base_dash.html" %}
+{% load humanize %}
+{% block title %}Treasurer{% endblock %}
+{% block heading %}Treasurer Panel{% endblock %}
+{% block role %}Treasurer{% endblock %}
+{% block menu %}
+    <li><a href="#overview" class="active">Dashboard</a></li>
+    <li><a href="#record">Record contribution</a></li>
+    <li><a href="#applications">Loans</a></li>
+    <li><a href="#flags">Flagged cases</a></li>
+    <li><a href="#members">Members</a></li>
+{% endblock %}
+{% block content %}
+<section class="metrics-grid">
+    <div class="card"><div class="card-title">Capital pool balance</div><div class="card-value">KES {{ stats.pool|floatformat:2|intcomma }}</div></div>
+    <div class="card warning"><div class="card-title">Pending applications</div><div class="card-value">{{ stats.pending }}</div></div>
+    <div class="card danger"><div class="card-title">Overdue loans</div><div class="card-value">{{ stats.overdue }}</div></div>
+    <div class="card warning"><div class="card-title">Open flagged cases</div><div class="card-value">{{ stats.open_flags }}</div></div>
+</section>
+
+<section class="section-container" id="record">
+    <h2 class="section-title">Record a contribution</h2>
+    <form method="post" action="{% url 'add_contribution' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <div><label>Member</label><select name="member" required>{% for m in members %}<option value="{{ m.pk }}">{{ m.display_name }}</option>{% endfor %}</select></div>
+            <div><label>Amount (KES)</label><input type="number" name="amount" min="0.01" step="0.01" required></div>
+            <div><label>Date</label><input type="date" name="date" value="{{ today }}" max="{{ today }}" required></div>
+            <div><label>Note</label><input name="note" maxlength="200"></div>
+            <div><button class="btn">Save contribution</button></div>
+        </div>
+    </form>
+    <div class="table-wrap" style="margin-top:1.2rem"><table class="data-table">
+        <thead><tr><th>Date</th><th>Member</th><th>Amount</th><th>Note</th><th>Recorded by</th></tr></thead>
+        <tbody>
+        {% for c in contributions %}
+            <tr><td>{{ c.date|date:"j M Y" }}</td><td>{{ c.member.display_name }}</td><td>KES {{ c.amount|floatformat:2|intcomma }}</td><td>{{ c.note|default:"-" }}</td><td>{{ c.recorded_by.display_name }}</td></tr>
+        {% empty %}<tr><td colspan="5">Nothing recorded yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+
+<section class="section-container" id="applications">
+    <h2 class="section-title">Loan applications &amp; repayments</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Member</th><th>Amount</th><th>Total due</th><th>Paid</th><th>Due date</th><th>Status</th><th>Purpose</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for l in loans %}
+            <tr>
+                <td>{{ l.member.display_name }}</td><td>KES {{ l.amount|floatformat:2|intcomma }}</td>
+                <td>KES {{ l.total_due|floatformat:2|intcomma }}</td><td>KES {{ l.paid|floatformat:2|intcomma }}</td>
+                <td>{{ l.due_date|date:"j M Y" }}</td>
+                <td>{% if l.is_overdue %}<span class="badge rejected">Overdue</span>{% else %}<span class="badge {{ l.status }}">{{ l.get_status_display }}</span>{% endif %}</td>
+                <td>{{ l.purpose }}</td>
+                <td>
+                {% if l.status == "pending" %}
+                    <form method="post" action="{% url 'loan_action' l.pk 'approve' %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm">Approve</button></form>
+                    <form method="post" action="{% url 'loan_action' l.pk 'reject' %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm btn-red">Decline</button></form>
+                {% elif l.status == "approved" %}
+                    <form method="post" action="{% url 'loan_action' l.pk 'disburse' %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm">Mark disbursed</button></form>
+                {% elif l.status == "disbursed" %}
+                    <form method="post" action="{% url 'loan_repay' l.pk %}" class="inline-form">{% csrf_token %}
+                        <input type="number" name="amount" min="0.01" step="0.01" required placeholder="Repayment" class="inline-input"><button class="btn btn-sm">Record</button></form>
+                {% else %}-{% endif %}
+                </td>
+            </tr>
+        {% empty %}<tr><td colspan="8">No loans yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+
+<section class="section-container" id="flags">
+    <h2 class="section-title">Flagged cases</h2>
+    {% include "chama/_flags_table.html" %}
+</section>
+
+<section class="section-container" id="members">
+    <h2 class="section-title">Member balances</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Member</th><th>Contributed</th><th>Borrowing limit</th><th>Loan balance</th></tr></thead>
+        <tbody>
+        {% for r in rows %}<tr><td>{{ r.member.display_name }}</td><td>KES {{ r.contributed|floatformat:2|intcomma }}</td><td>KES {{ r.limit|floatformat:2|intcomma }}</td><td>KES {{ r.balance|floatformat:2|intcomma }}</td></tr>
+        {% empty %}<tr><td colspan="4">No members yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

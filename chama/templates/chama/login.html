@@ -1,0 +1,35 @@
+{% extends "chama/base_auth.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-header">
+    <h2>Welcome back</h2>
+    <p>Sign in with your email or phone number.</p>
+</div>
+
+<form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="contact">Email or phone number</label>
+        <input type="text" id="contact" name="contact" value="{{ posted.contact }}" required autofocus>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+            <input type="password" id="password" name="password" required>
+            <button type="button" class="btn-show" id="toggle">Show</button>
+        </div>
+    </div>
+    <button type="submit" class="btn-submit">Sign in</button>
+</form>
+
+<div class="login-footer">Don't have an account? <a href="{% url 'signup' %}">Sign up</a></div>
+
+<script>
+    document.getElementById('toggle').addEventListener('click', function () {
+        var p = document.getElementById('password');
+        var show = p.type === 'password';
+        p.type = show ? 'text' : 'password';
+        this.textContent = show ? 'Hide' : 'Show';
+    });
+</script>
+{% endblock %}

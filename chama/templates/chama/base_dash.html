@@ -1,0 +1,31 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - ChamaPoa</title>
+    <link rel="stylesheet" href="{% static 'chama/css/theme.css' %}">
+</head>
+<body data-idle="{{ IDLE_SECONDS }}" data-ping="{% url 'ping' %}" data-logout="{% url 'idle_logout' %}">
+    <aside class="sidebar">
+        <div class="brand">Chama Tracker</div>
+        <ul class="sidebar-menu">{% block menu %}{% endblock %}</ul>
+        <form method="post" action="{% url 'logout' %}" class="signout">
+            {% csrf_token %}<button type="submit" class="btn-signout">Sign out</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+        <header class="dashboard-header" id="overview">
+            <h1>{% block heading %}{% endblock %}</h1>
+            <span class="who">Signed in as <b>{{ request.user.display_name }}</b> ({% block role %}{% endblock %})</span>
+        </header>
+        {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <div id="idleWarn" hidden>You will be signed out in <b id="idleSecs"></b> seconds because you are inactive. Move the mouse or press a key to stay signed in.</div>
+    <script src="{% static 'chama/js/idle.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

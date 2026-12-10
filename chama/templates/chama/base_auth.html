@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - ChamaPoa</title>
+    <link rel="stylesheet" href="{% static 'chama/css/auth.css' %}">
+</head>
+<body>
+    <div class="auth-layout">
+        <aside class="auth-hero">
+            <div>
+                <h1>{% block hero_title %}Every contribution, accounted for.{% endblock %}</h1>
+                <p>{% block hero_text %}Sign in to record contributions, track loan limits, and review flags before they become disputes.{% endblock %}</p>
+            </div>
+            <div class="auth-circles"><span class="dot"></span></div>
+        </aside>
+
+        <main class="auth-side">
+            <div class="login-container">
+                {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

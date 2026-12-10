@@ -1,0 +1,23 @@
+{% extends "chama/base_auth.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="login-header">
+    <h2>Create your account</h2>
+    <p>Join your chama on ChamaPoa.</p>
+</div>
+
+<form method="post" action="{% url 'signup' %}">
+    {% csrf_token %}
+    <div class="form-group"><label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ posted.full_name }}" required></div>
+    <div class="form-group"><label for="contact">Email or phone number</label>
+        <input type="text" id="contact" name="contact" value="{{ posted.contact }}" required></div>
+    <div class="form-group"><label for="password">Password (min 8 characters)</label>
+        <input type="password" id="password" name="password" required minlength="8"></div>
+    <div class="form-group"><label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm" required></div>
+    <button type="submit" class="btn-submit">Create account</button>
+</form>
+
+<div class="login-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+{% endblock %}

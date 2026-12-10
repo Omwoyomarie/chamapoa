@@ -1,0 +1,219 @@
+
+        /* Global Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #fcfbf9; /* Soft warm white background */
+            color: #111827;
+        }
+
+        /* Sidebar Navigation Layout */
+        .sidebar {
+            width: 260px;
+            background-color: #14422b; /* Deep theme green */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu a {
+            color: #e5e7eb;
+            text-decoration: none;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: block;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu a.active, .sidebar-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .btn-signout {
+            color: #fca5a5;
+            text-decoration: none;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+
+        .btn-signout:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Main Workspace Section */
+        .main-content {
+            margin-left: 260px;
+            flex-grow: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        /* Header Row */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Top Summary Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .card .card-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card .card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Highlight color states for alert cards */
+        .card.danger .card-value {
+            color: #dc2626;
+        }
+
+        .card.warning .card-value {
+            color: #d97706;
+        }
+
+        /* Content Sections & Data Tables */
+        .section-container {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 1.25rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.95rem;
+            color: #374151;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badge pill chips */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge.pending {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+    
+/* ---- additions ---- */
+.who{color:#4b5563;font-size:.95rem}.who b{color:#14422b}
+.section-container{margin-bottom:2rem}.table-wrap{overflow-x:auto}
+.btn{background:#14422b;color:#fff;border:0;border-radius:8px;padding:.7rem 1.1rem;font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:hover{background:#0f3321}.btn-sm{padding:.3rem .7rem;font-size:.8rem}.btn-red{background:#dc2626}.btn-red:hover{background:#b91c1c}
+.badge.approved,.badge.cleared{background:#d1fae5;color:#065f46}.badge.declined,.badge.escalated{background:#fee2e2;color:#b91c1c}
+.badge.open{background:#fef3c7;color:#d97706}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;align-items:end}
+.form-row label{display:block;font-size:.85rem;color:#4b5563;margin-bottom:.3rem}
+.form-row input,.form-row select{width:100%;padding:.7rem .8rem;border:1px solid #d1d5db;border-radius:10px;font-size:1rem;background:#fff}
+.note{color:#4b5563;font-size:.9rem;margin-top:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-bottom:2rem}.chartbox{position:relative;height:240px}
+@media(max-width:800px){body{flex-direction:column}.sidebar{position:static;width:100%;height:auto}.main-content{margin-left:0;padding:1.2rem}}
+
+/* ---- Django version extras ---- */
+.msg{padding:.75rem 1rem;border-radius:10px;margin-bottom:1.2rem;font-size:.92rem;border:1px solid transparent}
+.msg.error{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.msg.success{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+.msg.info,.msg.warning{background:#fef3c7;color:#92400e;border-color:#fde68a}
+button.btn-signout{background:none;border:0;cursor:pointer;font-size:1rem;text-align:left;width:100%}
+.sidebar form.signout{margin:0}
+form.inline-form{display:inline-flex;gap:.35rem;align-items:center;margin:0 .25rem .25rem 0}
+.inline-input{padding:.35rem .5rem;border:1px solid #d1d5db;border-radius:8px;font-size:.85rem;width:150px}
+.badge.rejected,.badge.high{background:#fee2e2;color:#b91c1c}.badge.disbursed{background:#dbeafe;color:#1d4ed8}
+.badge.repaid{background:#d1fae5;color:#065f46}.badge.medium{background:#fef3c7;color:#d97706}.badge.low{background:#e5e7eb;color:#374151}
+#idleWarn{position:fixed;bottom:1.2rem;right:1.2rem;background:#111827;color:#fff;padding:.9rem 1.2rem;border-radius:10px;z-index:50;max-width:320px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#idleWarn[hidden]{display:none}

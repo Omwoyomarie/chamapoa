@@ -1,0 +1,85 @@
+{% extends "chama/base_dash.html" %}
+{% load humanize %}
+{% block title %}Committee{% endblock %}
+{% block heading %}Committee Overview{% endblock %}
+{% block role %}Committee / Auditor{% endblock %}
+{% block menu %}
+    <li><a href="#overview" class="active">Dashboard</a></li>
+    <li><a href="#flags">Flagged cases</a></li>
+    <li><a href="#loans">Loans ledger</a></li>
+    <li><a href="#members">Member balances</a></li>
+    <li><a href="#log">Audit log</a></li>
+{% endblock %}
+{% block content %}
+<section class="metrics-grid">
+    <div class="card"><div class="card-title">Capital pool balance</div><div class="card-value">KES {{ stats.pool|floatformat:2|intcomma }}</div></div>
+    <div class="card"><div class="card-title">Active loans</div><div class="card-value">{{ stats.active_loans }}</div></div>
+    <div class="card danger"><div class="card-title">Overdue loans</div><div class="card-value">{{ stats.overdue }}</div></div>
+    <div class="card warning"><div class="card-title">Open flagged cases</div><div class="card-value">{{ stats.open_flags }}</div></div>
+</section>
+
+<section class="two">
+    <div class="section-container"><h2 class="section-title">Contributions per month</h2><div class="chartbox"><canvas id="chMonth"></canvas></div></div>
+    <div class="section-container"><h2 class="section-title">Flagged cases by status</h2><div class="chartbox"><canvas id="chFlags"></canvas></div></div>
+</section>
+
+<section class="section-container" id="flags">
+    <h2 class="section-title">Flagged cases</h2>
+    <p class="note" style="margin:0 0 1rem">Review each case and mark it Cleared or Escalated. A note with your decision is required. Auditors cannot record or change any money.</p>
+    {% include "chama/_flags_table.html" %}
+</section>
+
+<section class="section-container" id="loans">
+    <h2 class="section-title">Loans ledger</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Member</th><th>Amount</th><th>Total due</th><th>Paid</th><th>Due date</th><th>Status</th><th>Purpose</th></tr></thead>
+        <tbody>
+        {% for l in loans %}
+            <tr><td>{{ l.member.display_name }}</td><td>KES {{ l.amount|floatformat:2|intcomma }}</td><td>KES {{ l.total_due|floatformat:2|intcomma }}</td>
+                <td>KES {{ l.paid|floatformat:2|intcomma }}</td><td>{{ l.due_date|date:"j M Y" }}</td>
+                <td>{% if l.is_overdue %}<span class="badge rejected">Overdue</span>{% else %}<span class="badge {{ l.status }}">{{ l.get_status_display }}</span>{% endif %}</td>
+                <td>{{ l.purpose }}</td></tr>
+        {% empty %}<tr><td colspan="7">No loans yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+
+<section class="section-container" id="members">
+    <h2 class="section-title">Member balances</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Member</th><th>Contributed</th><th>Borrowing limit</th><th>Loan balance</th></tr></thead>
+        <tbody>
+        {% for r in rows %}<tr><td>{{ r.member.display_name }}</td><td>KES {{ r.contributed|floatformat:2|intcomma }}</td><td>KES {{ r.limit|floatformat:2|intcomma }}</td><td>KES {{ r.balance|floatformat:2|intcomma }}</td></tr>
+        {% empty %}<tr><td colspan="4">No members yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+
+<section class="section-container" id="log">
+    <h2 class="section-title">Audit log (latest 50)</h2>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>
+        {% for a in log %}<tr><td>{{ a.created_at|date:"j M Y H:i" }}</td><td>{{ a.user.display_name|default:"-" }}</td><td>{{ a.action }}</td><td>{{ a.details|default:"-" }}</td></tr>
+        {% empty %}<tr><td colspan="4">Nothing logged yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+{{ chart_data|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    var d = JSON.parse(document.getElementById('chart-data').textContent);
+    if (typeof Chart !== 'undefined') {
+        new Chart(document.getElementById('chMonth'), { type: 'bar',
+            data: { labels: d.months, datasets: [{ label: 'KES', data: d.totals, backgroundColor: '#14422b' }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+        new Chart(document.getElementById('chFlags'), { type: 'doughnut',
+            data: { labels: d.flag_labels, datasets: [{ data: d.flag_counts, backgroundColor: ['#d97706', '#dc2626', '#14422b'] }] },
+            options: { responsive: true, maintainAspectRatio: false } });
+    } else {
+        document.querySelectorAll('.chartbox').forEach(function (b) { b.innerHTML = '<p class="note">Charts need an internet connection (Chart.js did not load).</p>'; });
+    }
+</script>
+{% endblock %}
